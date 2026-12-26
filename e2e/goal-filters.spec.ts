@@ -130,3 +130,22 @@ test('reverses an opening transition and respects reduced motion', async ({
   await toggle.click();
   await expect(panel).toHaveCSS('height', '0px');
 });
+
+test('keeps the filtered empty result after deleting the only match', async ({
+  page,
+}) => {
+  const url = '/app?search=beach&currency=USD&sort=name';
+  await page.goto(url);
+  await page.getByRole('link', { name: /Trip/ }).click();
+  const remove = page.getByRole('button', { name: 'Delete', exact: true });
+  await remove.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('heading', { name: 'Trip' })).toBeVisible();
+  await remove.click();
+  await dialog.getByRole('button', { name: 'Delete' }).click();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole('searchbox')).toHaveValue('beach');
+  await page.getByRole('button', { name: /Reset/i }).click();
+  await expect(page.getByRole('link', { name: /House/ })).toBeVisible();
+});

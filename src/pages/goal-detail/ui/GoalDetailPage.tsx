@@ -9,6 +9,7 @@ import { TransactionForm } from '../../../features/add-transaction';
 import { DeleteGoalButton } from '../../../features/delete-goal';
 import { EditGoalDialog } from '../../../features/edit-goal';
 import { Button } from '../../../shared/ui/Button/Button';
+import { useGoalsPath } from '../../../shared/lib/useGoalsPath';
 import { useI18n } from '../../../shared/lib/i18n';
 import { AppHeader } from '../../../widgets/app-header';
 import {
@@ -19,6 +20,7 @@ import {
 import styles from './GoalDetailPage.module.scss';
 
 export const GoalDetailPage = () => {
+  const goalsPath = useGoalsPath();
   const { t } = useI18n();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -67,7 +69,7 @@ export const GoalDetailPage = () => {
           <div className={styles.actions}>
             <DeleteGoalButton
               goalId={goal.id}
-              onDeleted={() => navigate('/app')}
+              onDeleted={() => navigate(goalsPath)}
             />
           </div>
         </div>

@@ -2,14 +2,15 @@ import { UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 
+import { useGoalsPath } from '../../../shared/lib/useGoalsPath';
 import { useI18n } from '../../../shared/lib/i18n';
 import { publicAsset } from '../../../shared/lib/publicPath';
 import styles from './AppHeader.module.scss';
 
 export const AppHeader = ({ children }: { children?: ReactNode }) => {
+  const { pathname } = useLocation();
+  const goalsPath = useGoalsPath();
   const { t } = useI18n();
-  const { pathname, search } = useLocation();
-  const goalsPath = pathname.startsWith('/goals/') ? `/app${search}` : '/app';
 
   return (
     <header className={styles.header}>
