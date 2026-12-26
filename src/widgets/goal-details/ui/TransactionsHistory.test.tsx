@@ -8,6 +8,7 @@ import {
   LedgerCommandsProvider,
   type LedgerCommands,
 } from '../../../entities/ledger';
+import { LocaleProvider } from '../../../shared/lib/i18n';
 import { formatDate } from '../../../shared/lib/date';
 import { TransactionsHistory } from './TransactionsHistory';
 
@@ -287,6 +288,52 @@ describe('TransactionsHistory', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('identifies the selected USD withdrawal among equal amounts in English', async () => {
+    localStorage.setItem('goal-tracker-locale', 'en');
+    try {
+      const transactions = [
+        {
+          id: 'deposit',
+          goalId: 'g1',
+          type: 'deposit' as const,
+          amount: 200,
+          createdAt: goal.createdAt,
+        },
+        ...[2, 3].map((day) => ({
+          id: String(day),
+          goalId: 'g1',
+          type: 'withdrawal' as const,
+          amount: 50,
+          createdAt: new Date(2026, 0, day, 12).toISOString(),
+        })),
+      ];
+      const { store } = renderWithLedger(
+        <LocaleProvider>
+          <TransactionsHistory goalId="g1" />
+        </LocaleProvider>,
+        { goals: [{ ...goal, currency: 'USD' }], transactions }
+      );
+      await userEvent.click(
+        screen.getByRole('button', {
+          name: /Delete withdrawal .*transaction 2$/,
+        })
+      );
+      const dialog = screen.getByRole('dialog');
+      expect(dialog).toHaveTextContent('Withdrawal -$50');
+      expect(dialog).toHaveTextContent(
+        formatDate(transactions[1].createdAt, 'en').replace(/\s/g, ' ')
+      );
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Delete' })
+      );
+      expect(store.getState().transactions.map((item) => item.id)).toEqual([
+        'deposit',
+        '3',
+      ]);
+    } finally {
+      localStorage.removeItem('goal-tracker-locale');
+    }
+  });
   it('leaves the ledger unchanged when deletion is cancelled', async () => {
     const transactions = [
       {
