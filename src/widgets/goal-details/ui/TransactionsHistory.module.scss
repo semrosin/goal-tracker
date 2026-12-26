@@ -1,8 +1,5 @@
 ﻿.panel {
-  background: #171719;
-  border: 1px solid #303035;
-  border-radius: 10px;
-  padding: 1.5rem;
+  padding: 1.5rem 0;
 }
 .panel h2 {
   color: #f7f7f7;
@@ -53,18 +50,28 @@
   color: #ff9a9a;
   white-space: nowrap;
 }
-@media (max-width: 24rem) {
-  .panel {
-    padding: 1.25rem;
-  }
-  .item {
-    gap: 0.35rem;
-  }
-}
 
-.panel {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 1.5rem 0;
+.month {
+  color: #bdb9cf;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 1.25rem 0 0.65rem;
+}
+.month::first-letter {
+  text-transform: uppercase;
+}
+@media (max-width: 35rem) {
+  .item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.6rem;
+  }
+  .item button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .deposit,
+  .withdrawal {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }

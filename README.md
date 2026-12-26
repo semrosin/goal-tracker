@@ -24,8 +24,9 @@ A bilingual savings goal tracker built with React and TypeScript. Create an emai
 
 ## Features
 
-- Search goals by title or description. Open **Filters** to choose a status, currency, deadline or sort order. You can remove individual choices even when the panel is closed. The URL keeps your choices when you open a goal.
-- Multiple goals with deposits, withdrawals, progress, and ordered transaction history. The goal page shows saved, target, and remaining amounts alongside separate operation, plan, and history sections.
+- Search goals by title or description. Open **Filters** to choose a status, currency, deadline or sort order. You can remove individual choices even when the panel is closed. The URL keeps your choices when you open or delete a goal.
+- Goal cards show the remaining amount and optional target month. Overdue goals are marked.
+- Multiple goals with deposits, withdrawals, progress, and ordered transaction history grouped by local month. Before deleting a transaction, review its type, amount and date. The goal page shows saved, target, and remaining amounts alongside separate operation, plan, and history sections.
 - Choose a preset color and icon for each goal; appearance follows the goal across devices.
 - Choose RUB or USD for each goal. Overview totals stay separate by currency; amounts are not converted.
 - An optional target month and required contribution: `ceil(remaining / months including the current and target months)`.

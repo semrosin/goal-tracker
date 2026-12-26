@@ -8,6 +8,7 @@ import {
   LedgerCommandsProvider,
   type LedgerCommands,
 } from '../../../entities/ledger';
+import { LocaleProvider } from '../../../shared/lib/i18n';
 import { formatDate } from '../../../shared/lib/date';
 import { TransactionsHistory } from './TransactionsHistory';
 
@@ -106,6 +107,33 @@ describe('TransactionsHistory', () => {
     expect(within(rows[1]).getByText('Снятие')).toBeInTheDocument();
   });
 
+  it('groups adjacent local months without reordering skewed timestamps', () => {
+    renderWithLedger(<TransactionsHistory goalId="g1" />, {
+      goals: [goal],
+      transactions: [0, 1, 1, 0].map((month, i) => ({
+        id: String(i),
+        goalId: 'g1',
+        type: 'deposit',
+        amount: i + 1,
+        createdAt: new Date(2026, month, 1, 0, 5).toISOString(),
+      })),
+    });
+    expect(
+      screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent)
+    ).toEqual([
+      expect.stringContaining('январь 2026'),
+      expect.stringContaining('февраль 2026'),
+      expect.stringContaining('январь 2026'),
+    ]);
+    expect(
+      screen
+        .getAllByRole('list')
+        .map((el) => within(el).getAllByRole('listitem').length)
+    ).toEqual([1, 2, 1]);
+    expect(screen.getAllByRole('listitem').map((el) => el.textContent)).toEqual(
+      [4, 3, 2, 1].map((n) => expect.stringContaining('+' + n))
+    );
+  });
   it('shows append order even when server timestamps are skewed', () => {
     renderWithLedger(<TransactionsHistory goalId="g1" />, {
       goals: [goal],
@@ -157,6 +185,11 @@ describe('TransactionsHistory', () => {
     expect(
       screen.getByRole('dialog', { name: 'Удалить операцию' })
     ).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Пополнение +100 ₽');
+    expect(dialog).toHaveTextContent(
+      formatDate(goal.createdAt).replace(/\s/g, ' ')
+    );
     expect(store.getState().transactions).toHaveLength(1);
     await userEvent.click(screen.getByRole('button', { name: /^Удалить$/ }));
 
@@ -255,6 +288,52 @@ describe('TransactionsHistory', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('identifies the selected USD withdrawal among equal amounts in English', async () => {
+    localStorage.setItem('goal-tracker-locale', 'en');
+    try {
+      const transactions = [
+        {
+          id: 'deposit',
+          goalId: 'g1',
+          type: 'deposit' as const,
+          amount: 200,
+          createdAt: goal.createdAt,
+        },
+        ...[2, 3].map((day) => ({
+          id: String(day),
+          goalId: 'g1',
+          type: 'withdrawal' as const,
+          amount: 50,
+          createdAt: new Date(2026, 0, day, 12).toISOString(),
+        })),
+      ];
+      const { store } = renderWithLedger(
+        <LocaleProvider>
+          <TransactionsHistory goalId="g1" />
+        </LocaleProvider>,
+        { goals: [{ ...goal, currency: 'USD' }], transactions }
+      );
+      await userEvent.click(
+        screen.getByRole('button', {
+          name: /Delete withdrawal .*transaction 2$/,
+        })
+      );
+      const dialog = screen.getByRole('dialog');
+      expect(dialog).toHaveTextContent('Withdrawal -$50');
+      expect(dialog).toHaveTextContent(
+        formatDate(transactions[1].createdAt, 'en').replace(/\s/g, ' ')
+      );
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Delete' })
+      );
+      expect(store.getState().transactions.map((item) => item.id)).toEqual([
+        'deposit',
+        '3',
+      ]);
+    } finally {
+      localStorage.removeItem('goal-tracker-locale');
+    }
+  });
   it('leaves the ledger unchanged when deletion is cancelled', async () => {
     const transactions = [
       {

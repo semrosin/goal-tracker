@@ -14,10 +14,16 @@ import styles from './DeleteTransactionButton.module.scss';
 type DeleteTransactionButtonProps = {
   transactionId: string;
   ariaLabel: string;
+  typeLabel: string;
+  amount: string;
+  date: string;
 };
 
 export const DeleteTransactionButton = ({
   ariaLabel,
+  typeLabel,
+  amount,
+  date,
   transactionId,
 }: DeleteTransactionButtonProps) => {
   const { t } = useI18n();
@@ -77,6 +83,12 @@ export const DeleteTransactionButton = ({
         title={t('delete.transactionTitle')}
         onClose={closeDialog}
       >
+        <div className={styles.summary}>
+          <strong>
+            {typeLabel} {amount}
+          </strong>
+          <span>{date}</span>
+        </div>
         <p>{t('delete.transactionDescription')}</p>
         {isDeletionBlocked && (
           <p className={styles.error} role="alert">
