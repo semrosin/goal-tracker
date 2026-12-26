@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 
@@ -11,11 +11,13 @@ import { useI18n } from '../../../shared/lib/i18n';
 import { Button } from '../../../shared/ui/Button/Button';
 import { GoalsList } from '../../../widgets/goals-list';
 import { AppHeader } from '../../../widgets/app-header';
+import { GoalFilterBar } from './GoalFilterBar';
 import styles from './GoalsOverviewPage.module.scss';
 
 export const GoalsOverviewPage = () => {
   const { locale, t } = useI18n();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
   const [params, setParams] = useSearchParams();
   const choices = normalizeGoalFilters({
     search: params.get('search') ?? '',
@@ -107,56 +109,12 @@ export const GoalsOverviewPage = () => {
           </div>
           {goals.length > 0 ? (
             <>
-              <div className={styles.filters}>
-                <label>
-                  {t('filters.search')}
-                  <input
-                    type="search"
-                    value={choices.search}
-                    onChange={(event) =>
-                      setChoice('search', event.target.value)
-                    }
-                  />
-                </label>
-                {(['status', 'currency', 'deadline', 'sort'] as const).map(
-                  (key) => (
-                    <label key={key}>
-                      {t(`filters.${key}`)}
-                      <select
-                        value={choices[key]}
-                        onChange={(event) => setChoice(key, event.target.value)}
-                      >
-                        {(key === 'status'
-                          ? ['all', 'active', 'completed']
-                          : key === 'currency'
-                            ? ['all', 'RUB', 'USD']
-                            : key === 'deadline'
-                              ? ['all', 'dated', 'none', 'overdue']
-                              : ['original', 'deadline', 'progress', 'name']
-                        ).map((value) => (
-                          <option key={value} value={value}>
-                            {t(
-                              `filters.option.${value}` as
-                                | 'filters.option.all'
-                                | 'filters.option.active'
-                                | 'filters.option.completed'
-                                | 'filters.option.RUB'
-                                | 'filters.option.USD'
-                                | 'filters.option.dated'
-                                | 'filters.option.none'
-                                | 'filters.option.overdue'
-                                | 'filters.option.original'
-                                | 'filters.option.deadline'
-                                | 'filters.option.progress'
-                                | 'filters.option.name'
-                            )}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )
-                )}
-              </div>
+              <GoalFilterBar
+                choices={choices}
+                onChange={setChoice}
+                resultCount={filteredGoals.length}
+                searchRef={search}
+              />
               {filteredGoals.length ? (
                 <GoalsList goals={filteredGoals} />
               ) : (
@@ -165,7 +123,10 @@ export const GoalsOverviewPage = () => {
                   <p>{t('filters.emptyHint')}</p>
                   <Button
                     variant="secondary"
-                    onClick={() => setParams({}, { replace: true })}
+                    onClick={() => {
+                      setParams({}, { replace: true });
+                      search.current?.focus();
+                    }}
                   >
                     {t('filters.reset')}
                   </Button>

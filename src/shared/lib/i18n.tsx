@@ -8,6 +8,9 @@ const storageKey = 'goal-tracker-locale';
 const messages = {
   ru: {
     'filters.search': 'Поиск целей',
+    'filters.toggle': 'Фильтры',
+    'filters.remove': 'Убрать «{value}»',
+    'filters.results': 'Найдено целей — {count}',
     'filters.status': 'Статус',
     'filters.currency': 'Валюта',
     'filters.deadline': 'Срок',
@@ -272,6 +275,9 @@ const messages = {
   },
   en: {
     'filters.search': 'Search goals',
+    'filters.toggle': 'Filters',
+    'filters.remove': 'Remove {value}',
+    'filters.results': 'Goals found — {count}',
     'filters.status': 'Status',
     'filters.currency': 'Currency',
     'filters.deadline': 'Deadline',
