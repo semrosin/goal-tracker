@@ -13,7 +13,8 @@
   color: #f5f3f8;
   display: grid;
   gap: 0.75rem;
-  grid-template-rows: 1fr auto auto auto;
+  grid-template-rows: 1fr auto auto auto auto;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 14rem;
   min-width: 0;
   padding: 1.5rem;
@@ -160,4 +161,24 @@
 }
 .card p:nth-of-type(2) {
   color: #e0dce8;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+  padding-top: 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #d4d0df;
+  overflow-wrap: anywhere;
+}
+.meta strong {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.overdue {
+  color: #ffb9ab;
 }

@@ -8,7 +8,8 @@ import {
   type GoalPlan,
 } from '../../../entities/goal';
 import { formatMoney } from '../../../shared/lib/money';
-import { useI18n, type Locale } from '../../../shared/lib/i18n';
+import { formatMonth } from '../../../shared/lib/date';
+import { useI18n } from '../../../shared/lib/i18n';
 import { Field } from '../../../shared/ui/Field/Field';
 import styles from './SavingsPlan.module.scss';
 
@@ -22,17 +23,6 @@ const statusKeys: Record<
   overdue: 'plan.overdue',
   completed: 'plan.completed',
   'without-deadline': 'plan.noDeadline',
-};
-
-const monthFormatters: Record<Locale, Intl.DateTimeFormat> = {
-  ru: new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' }),
-  en: new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }),
-};
-
-const formatMonth = (month: string, locale: Locale): string => {
-  const date = new Date(0);
-  date.setFullYear(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1);
-  return monthFormatters[locale].format(date);
 };
 
 export const SavingsPlan = ({ goal, balance }: SavingsPlanProps) => {

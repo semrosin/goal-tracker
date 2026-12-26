@@ -15,7 +15,7 @@ const goal = {
 };
 
 describe('GoalsList', () => {
-  it('renders a linked card with its derived balance and progress only', () => {
+  it('renders a linked card with its derived balance and remaining amount', () => {
     renderWithLedger(<GoalsList />, {
       goals: [goal],
       transactions: [
@@ -34,6 +34,8 @@ describe('GoalsList', () => {
     expect(card).toHaveAttribute('href', '/goals/goal-1');
     expect(card).toHaveTextContent('Отпуск');
     expect(card).toHaveTextContent('25%');
+    expect(card).toHaveTextContent(/Осталось 75\s000 ₽/);
+    expect(card).not.toHaveTextContent('Срок');
     expect(card).toHaveTextContent(/25\s000 ₽ \/ 100\s000 ₽/);
     expect(
       screen.getByRole('progressbar', { name: 'Прогресс цели Отпуск' })
@@ -49,6 +51,18 @@ describe('GoalsList', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('shows overdue month and USD remaining without transactions', () => {
+    renderWithLedger(<GoalsList />, {
+      goals: [{ ...goal, currency: 'USD', targetMonth: '2001-02' }],
+      transactions: [],
+    });
+    expect(screen.getByRole('link')).toHaveTextContent(
+      /Осталось 100\s000 .*\$/
+    );
+    expect(screen.getByRole('link')).toHaveTextContent(
+      /Срок прошёл · февраль 2001/
+    );
+  });
   it('marks a fully funded goal as completed', () => {
     const completedGoal = {
       ...goal,
@@ -63,12 +77,13 @@ describe('GoalsList', () => {
           id: 'completed-deposit',
           goalId: completedGoal.id,
           type: 'deposit',
-          amount: completedGoal.targetAmount,
+          amount: completedGoal.targetAmount + 1,
           createdAt: '2026-08-29T00:00:00.000Z',
         },
       ],
     });
 
+    expect(screen.getByRole('link')).toHaveTextContent('Осталось 0 ₽');
     expect(screen.getByText('Выполнено')).toHaveClass(styles.status);
     expect(
       screen.getByRole('link', { name: /Закрытая цель Выполнено/ })
