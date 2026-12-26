@@ -157,6 +157,11 @@ describe('TransactionsHistory', () => {
     expect(
       screen.getByRole('dialog', { name: 'Удалить операцию' })
     ).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Пополнение +100 ₽');
+    expect(dialog).toHaveTextContent(
+      formatDate(goal.createdAt).replace(/\s/g, ' ')
+    );
     expect(store.getState().transactions).toHaveLength(1);
     await userEvent.click(screen.getByRole('button', { name: /^Удалить$/ }));
 

@@ -38,6 +38,9 @@ export const TransactionsHistory = ({
         <ul className={styles.list}>
           {transactions.map((transaction) => {
             const isDeposit = transaction.type === 'deposit';
+            const typeLabel = t(
+              isDeposit ? 'history.deposit' : 'history.withdrawal'
+            );
             const formattedDate = formatDate(transaction.createdAt, locale);
             const signedAmount = `${isDeposit ? '+' : '-'}${formatMoney(
               transaction.amount,
@@ -47,9 +50,7 @@ export const TransactionsHistory = ({
             return (
               <li className={styles.item} key={transaction.id}>
                 <div className={styles.details}>
-                  <strong>
-                    {t(isDeposit ? 'history.deposit' : 'history.withdrawal')}
-                  </strong>
+                  <strong>{typeLabel}</strong>
                   <span>{formattedDate}</span>
                 </div>
                 <strong
@@ -58,6 +59,9 @@ export const TransactionsHistory = ({
                   {signedAmount}
                 </strong>
                 <DeleteTransactionButton
+                  typeLabel={typeLabel}
+                  amount={signedAmount}
+                  date={formattedDate}
                   ariaLabel={t('history.deleteLabel', {
                     type: t(
                       isDeposit
