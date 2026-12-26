@@ -122,6 +122,7 @@ test('filters goals by description and resets an empty result', async () => {
   );
   expect(screen.getByText('Цели не найдены')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Сбросить фильтры' }));
+  expect(screen.getByRole('searchbox', { name: 'Поиск целей' })).toHaveFocus();
   await user.type(
     screen.getByRole('searchbox', { name: 'Поиск целей' }),
     'отпуск'
