@@ -106,6 +106,33 @@ describe('TransactionsHistory', () => {
     expect(within(rows[1]).getByText('Снятие')).toBeInTheDocument();
   });
 
+  it('groups adjacent local months without reordering skewed timestamps', () => {
+    renderWithLedger(<TransactionsHistory goalId="g1" />, {
+      goals: [goal],
+      transactions: [0, 1, 1, 0].map((month, i) => ({
+        id: String(i),
+        goalId: 'g1',
+        type: 'deposit',
+        amount: i + 1,
+        createdAt: new Date(2026, month, 1, 0, 5).toISOString(),
+      })),
+    });
+    expect(
+      screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent)
+    ).toEqual([
+      expect.stringContaining('январь 2026'),
+      expect.stringContaining('февраль 2026'),
+      expect.stringContaining('январь 2026'),
+    ]);
+    expect(
+      screen
+        .getAllByRole('list')
+        .map((el) => within(el).getAllByRole('listitem').length)
+    ).toEqual([1, 2, 1]);
+    expect(screen.getAllByRole('listitem').map((el) => el.textContent)).toEqual(
+      [4, 3, 2, 1].map((n) => expect.stringContaining('+' + n))
+    );
+  });
   it('shows append order even when server timestamps are skewed', () => {
     renderWithLedger(<TransactionsHistory goalId="g1" />, {
       goals: [goal],
